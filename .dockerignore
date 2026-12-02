@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+.yesno
+__pycache__
+*.pyc
+dist
+build
+docs
+scripts
+tests
+*.jsonl
+*.mp4
+*.gif

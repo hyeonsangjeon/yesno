@@ -1,0 +1,86 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yesno"
+version = "1.0.0"
+description = "1-tap mobile human-in-the-loop (HITL) approval gate, PreToolUse hook, and pure-stdlib MCP server for coding agents — plus live YES/NO polls."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11,<3.13"
+authors = [
+    { name = "Hyeon Sang Jeon" },
+]
+keywords = [
+    "hitl",
+    "human-in-the-loop",
+    "mcp",
+    "claude-code",
+    "codex",
+    "approval-gate",
+    "agent-safety",
+    "pre-tool-use",
+    "qr-code",
+    "poll",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "ruff>=0.9,<1",
+]
+assets = [
+    "pillow>=11.0,<14",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+    "ruff>=0.9,<1",
+]
+
+[project.scripts]
+yesno = "yesno.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/hyeonsangjeon/yesno"
+Repository = "https://github.com/hyeonsangjeon/yesno"
+Issues = "https://github.com/hyeonsangjeon/yesno/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/yesno"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP", "S"]
+ignore = [
+    "S101",  # assert allowed (especially in tests)
+    "S104",  # explicit opt-in 0.0.0.0 bind is tested and documented
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "S310", "S603", "S607"]
+"scripts/**" = ["S603", "S607"]

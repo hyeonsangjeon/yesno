@@ -1,0 +1,44 @@
+services:
+  yesno:
+    build: .
+    image: yesno:local
+    # Bound to loopback (127.0.0.1) by default.
+    # For LAN/Tailscale mobile QR access, run: YESNO_BIND_ADDR=0.0.0.0 docker compose up
+    ports:
+      - "${YESNO_BIND_ADDR:-127.0.0.1}:${YESNO_PORT:-8765}:8765"
+    environment:
+      YESNO_TIMEOUT: "${YESNO_TIMEOUT:-60}"
+      YESNO_TOKEN: "${YESNO_TOKEN:-}"
+      YESNO_PUBLIC_URL: "${YESNO_PUBLIC_URL:-}"
+      YESNO_AUDIT_LOG: "/data/audit.jsonl"
+    volumes:
+      - yesno_audit:/data
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  yesno-poll:
+    build: .
+    image: yesno:local
+    profiles: ["poll"]
+    command: ["poll", "--host", "0.0.0.0", "--port", "8765", "--question", "${YESNO_QUESTION:-YES or NO?}"]
+    ports:
+      - "${YESNO_BIND_ADDR:-127.0.0.1}:${YESNO_POLL_PORT:-8766}:8765"
+    environment:
+      YESNO_ADMIN_TOKEN: "${YESNO_ADMIN_TOKEN:-}"
+      YESNO_PUBLIC_URL: "${YESNO_PUBLIC_URL:-}"
+      YESNO_AUDIT_LOG: "/data/audit.jsonl"
+    volumes:
+      - yesno_audit:/data
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  yesno_audit:
