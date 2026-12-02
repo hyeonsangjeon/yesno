@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    name: Python ${{ matrix.python-version }} (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install pinned Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Ruff lint & format check
+        run: |
+          uv run --python ${{ matrix.python-version }} --extra dev ruff check .
+          uv run --python ${{ matrix.python-version }} --extra dev ruff format --check .
+
+      - name: Run pytest suite
+        run: uv run --python ${{ matrix.python-version }} --extra dev pytest -v
+
+      - name: Clean wheel & uvx CLI smoke check
+        run: |
+          rm -rf dist
+          uv build
+          uv run --python ${{ matrix.python-version }} --isolated --no-project --with dist/*.whl yesno --help
+          uv run --python ${{ matrix.python-version }} --isolated --no-project --with dist/*.whl yesno --version
